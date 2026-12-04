@@ -60,10 +60,10 @@ cd client && npm install && npm run dev
 - F7 : réception du sondage (salle et arrivants)
 - F8 : vote validé par le serveur
 - F9 : résultats en direct pour la salle et l'animateur
+- F10 : un seul vote par pseudo et par sondage, même après déconnexion
 
 ### À faire
 
-- F10 : un seul vote par pseudo et par sondage
 - B1 : reconnexion automatique
 - B2 : durée du sondage
 - B3 : statistiques animateur
@@ -145,6 +145,12 @@ Sens : **C → S** client vers serveur, **S → C** serveur vers client.
   - à tous les membres de la salle dès l'ouverture du sondage ;
   - au seul participant qui rejoint une salle où un sondage est déjà ouvert ;
   - à tous les membres de la salle après chaque vote accepté, avec les résultats mis à jour. Les autres salles ne reçoivent rien.
+
+#### `poll:myVote`
+
+- Sens : S → C (au seul participant concerné)
+- Données : `{ pollId: number, choice: string }`
+- Description : envoyé juste après `poll:state` quand un participant rejoint une salle dont il a déjà voté le sondage ouvert, par exemple après une déconnexion puis une reconnexion avec le même pseudo (F10). Le client désactive alors les boutons de vote et affiche le choix déjà fait. Le vote étant identifié par le pseudo et non par le `socket.id`, un second vote reste refusé par le serveur.
 
 #### `poll:closed`
 

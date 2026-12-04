@@ -4,6 +4,7 @@ import {
   getOpenPoll,
   getPollState,
   getRoomMembers,
+  getVote,
   hasVoted,
   isPseudoTaken,
   participants,
@@ -75,6 +76,11 @@ export function registerParticipantHandlers(io: AppServer): void {
       const openPoll = getOpenPoll(room);
       if (openPoll) {
         socket.emit("poll:state", getPollState(openPoll));
+
+        const myVote = getVote(openPoll.id, pseudo);
+        if (myVote) {
+          socket.emit("poll:myVote", { pollId: myVote.pollId, choice: myVote.choice });
+        }
       }
     });
 

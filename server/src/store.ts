@@ -37,8 +37,12 @@ export function findPoll(id: number): Poll | undefined {
   return polls.find((poll) => poll.id === id);
 }
 
+export function getVote(pollId: number, pseudo: string): Vote | undefined {
+  return votes.find((vote) => vote.pollId === pollId && vote.pseudo === pseudo);
+}
+
 export function hasVoted(pollId: number, pseudo: string): boolean {
-  return votes.some((vote) => vote.pollId === pollId && vote.pseudo === pseudo);
+  return getVote(pollId, pseudo) !== undefined;
 }
 
 export function addVote(vote: Vote): void {

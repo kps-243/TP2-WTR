@@ -52,6 +52,7 @@ export type ServerToClientEvents = {
   "rooms:list": (rooms: string[]) => void;
   "room:members": (data: { room: string; members: string[] }) => void;
   "poll:state": (state: PollState) => void;
+  "poll:myVote": (vote: VoteInput) => void;
   "poll:closed": (state: PollState) => void;
 };
 

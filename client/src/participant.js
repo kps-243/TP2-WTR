@@ -48,6 +48,14 @@ socket.on("poll:state", (state) => {
   renderVoteButtons(state.poll);
 });
 
+socket.on("poll:myVote", (data) => {
+  myVote = data;
+  voteMessage.textContent = `Vous avez déjà voté : ${data.choice}`;
+  for (const button of voteEl.querySelectorAll("button")) {
+    button.disabled = true;
+  }
+});
+
 socket.on("poll:closed", (state) => {
   renderPoll(pollEl, state);
   voteEl.replaceChildren();
