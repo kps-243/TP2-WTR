@@ -54,10 +54,10 @@ cd client && npm install && npm run dev
 - F1 : connexion avec pseudo contrôlé
 - F2 : au moins 3 salles, une seule à la fois
 - F3 : liste des présents à jour
+- F4 : espace animateur protégé par token
 
 ### À faire
 
-- F4 : espace animateur protégé par token
 - F5 : ouverture d'un sondage
 - F6 : clôture d'un sondage
 - F7 : réception du sondage (salle et arrivants)
@@ -123,3 +123,22 @@ Sens : **C → S** client vers serveur, **S → C** serveur vers client.
 - Sens : S → C (diffusé à tous les membres de la salle)
 - Données : `{ room: string, members: string[] }`
 - Description : liste des pseudos présents dans la salle (F3). Envoyée à la salle à chaque arrivée, départ (changement de salle) ou déconnexion. Lors d'un changement de salle, l'ancienne et la nouvelle salle reçoivent chacune leur liste à jour.
+
+### Namespace `/admin` (animateur)
+
+Espace séparé de celui des participants, avec son propre middleware. Le token attendu est lu dans la variable d'environnement `ADMIN_TOKEN`.
+
+#### Handshake (connexion)
+
+- Sens : C → S
+- Données : `auth: { token: string }`, transmis avec `io(URL + "/admin", { auth: { token } })`
+- Réponse : `connect` si le token est valide, `connect_error` sinon
+- Description : un middleware du namespace `/admin` vérifie le token avant d'accepter la connexion (F4).
+
+#### `connect_error`
+
+- Sens : S → C
+- Données : `Error`, dont le `message` donne la raison du refus
+- Description : connexion animateur refusée. Messages possibles :
+  - token absent ou vide : `Le token animateur est obligatoire.`
+  - token incorrect : `Token animateur invalide.`

@@ -1,6 +1,7 @@
 import { createServer } from "node:http";
 import express from "express";
 import { Server } from "socket.io";
+import { registerAdminHandlers } from "./sockets/admin";
 import { registerParticipantHandlers } from "./sockets/participant";
 import type { AppServer } from "./types";
 
@@ -20,6 +21,7 @@ app.get("/health", (_req, res) => {
 });
 
 registerParticipantHandlers(io);
+registerAdminHandlers(io);
 
 httpServer.listen(PORT, () => {
   console.log(`Server listening on http://localhost:${PORT}`);

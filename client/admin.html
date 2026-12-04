@@ -7,7 +7,20 @@
   </head>
   <body>
     <h1>Espace animateur</h1>
-    <p>Statut : <span id="status">déconnecté</span></p>
+
+    <section id="login">
+      <h2>Authentification</h2>
+      <form id="login-form">
+        <input id="token" type="password" placeholder="Token animateur" autocomplete="off" />
+        <button type="submit">Se connecter</button>
+      </form>
+      <p id="login-error" style="color: red"></p>
+    </section>
+
+    <section id="app" hidden>
+      <p>Connecté en tant qu'animateur · <span id="status"></span></p>
+    </section>
+
     <p><a href="/">Espace participant</a></p>
     <script type="module" src="/src/admin.js"></script>
   </body>
