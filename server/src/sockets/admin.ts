@@ -1,4 +1,4 @@
-import { createPoll, getOpenPoll, ROOMS } from "../store";
+import { createPoll, getOpenPoll, getPollState, ROOMS } from "../store";
 import type { AppServer, PollInput } from "../types";
 
 const ADMIN_TOKEN = process.env.ADMIN_TOKEN ?? "admin-secret";
@@ -39,6 +39,26 @@ export function registerAdminHandlers(io: AppServer): void {
       );
       callback({ ok: true, poll });
       console.log(`Poll #${poll.id} opened in ${poll.room}: ${poll.question}`);
+    });
+
+    socket.on("poll:close", (room, callback) => {
+      if (!ROOMS.includes(room)) {
+        return callback({ ok: false, error: "Cette salle n'existe pas." });
+      }
+
+      const poll = getOpenPoll(room);
+
+      if (!poll) {
+        return callback({ ok: false, error: "Aucun sondage ouvert dans cette salle." });
+      }
+
+      poll.open = false;
+      callback({ ok: true });
+
+      const state = getPollState(poll);
+      io.to(room).emit("poll:closed", state);
+      admin.emit("poll:closed", state);
+      console.log(`Poll #${poll.id} closed in ${room}`, state.results);
     });
 
     socket.on("disconnect", (reason) => {

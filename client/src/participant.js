@@ -1,5 +1,6 @@
 import { io } from "socket.io-client";
 import { SERVER_URL } from "./config.js";
+import { renderPoll } from "./results.js";
 
 const loginSection = document.querySelector("#login");
 const loginForm = document.querySelector("#login-form");
@@ -12,6 +13,7 @@ const roomsEl = document.querySelector("#rooms");
 const currentRoomEl = document.querySelector("#current-room");
 const roomError = document.querySelector("#room-error");
 const membersEl = document.querySelector("#members");
+const pollEl = document.querySelector("#poll");
 
 const socket = io(SERVER_URL, {
   transports: ["websocket"],
@@ -33,7 +35,16 @@ socket.on("connect", () => {
   currentRoomEl.textContent = "aucune";
   roomError.textContent = "";
   membersEl.replaceChildren();
+  clearPoll();
 });
+
+socket.on("poll:closed", (state) => {
+  renderPoll(pollEl, state);
+});
+
+function clearPoll() {
+  pollEl.textContent = "Aucun sondage pour le moment.";
+}
 
 socket.on("room:members", ({ members }) => {
   const items = members.map((member) => {
@@ -63,6 +74,7 @@ function joinRoom(room) {
       return;
     }
     currentRoomEl.textContent = room;
+    clearPoll();
   });
 }
 

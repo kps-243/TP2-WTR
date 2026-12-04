@@ -1,10 +1,12 @@
-import type { Participant, Poll } from "./types";
+import type { Participant, Poll, PollResults, PollState, Vote } from "./types";
 
 export const ROOMS = ["Salle 1", "Salle 2", "Salle 3"];
 
 export const participants = new Map<string, Participant>();
 
 export const polls: Poll[] = [];
+
+export const votes: Vote[] = [];
 
 let nextPollId = 1;
 
@@ -31,4 +33,21 @@ export function createPoll(room: string, question: string, choices: string[]): P
   const poll: Poll = { id: nextPollId++, room, question, choices, open: true };
   polls.push(poll);
   return poll;
+}
+
+export function computeResults(poll: Poll): PollResults {
+  const results: PollResults = {};
+  for (const choice of poll.choices) {
+    results[choice] = 0;
+  }
+  for (const vote of votes) {
+    if (vote.pollId === poll.id) {
+      results[vote.choice] += 1;
+    }
+  }
+  return results;
+}
+
+export function getPollState(poll: Poll): PollState {
+  return { poll, results: computeResults(poll) };
 }

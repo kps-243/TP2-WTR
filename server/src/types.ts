@@ -29,14 +29,23 @@ export type PollInput = {
 
 export type PollOpenResponse = { ok: true; poll: Poll } | { ok: false; error: string };
 
+export type PollResults = Record<string, number>;
+
+export type PollState = {
+  poll: Poll;
+  results: PollResults;
+};
+
 export type ClientToServerEvents = {
   "room:join": (room: string, callback: (response: AckResponse) => void) => void;
   "poll:open": (data: PollInput, callback: (response: PollOpenResponse) => void) => void;
+  "poll:close": (room: string, callback: (response: AckResponse) => void) => void;
 };
 
 export type ServerToClientEvents = {
   "rooms:list": (rooms: string[]) => void;
   "room:members": (data: { room: string; members: string[] }) => void;
+  "poll:closed": (state: PollState) => void;
 };
 
 export type InterServerEvents = Record<string, never>;

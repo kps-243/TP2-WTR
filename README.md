@@ -56,10 +56,10 @@ cd client && npm install && npm run dev
 - F3 : liste des présents à jour
 - F4 : espace animateur protégé par token
 - F5 : ouverture d'un sondage
+- F6 : clôture d'un sondage
 
 ### À faire
 
-- F6 : clôture d'un sondage
 - F7 : réception du sondage (salle et arrivants)
 - F8 : vote validé par le serveur
 - F9 : résultats en direct pour la salle et l'animateur
@@ -124,6 +124,12 @@ Sens : **C → S** client vers serveur, **S → C** serveur vers client.
 - Données : `{ room: string, members: string[] }`
 - Description : liste des pseudos présents dans la salle (F3). Envoyée à la salle à chaque arrivée, départ (changement de salle) ou déconnexion. Lors d'un changement de salle, l'ancienne et la nouvelle salle reçoivent chacune leur liste à jour.
 
+#### `poll:closed`
+
+- Sens : S → C (diffusé aux membres de la salle concernée)
+- Données : `{ poll: Poll, results: Record<string, number> }`, par exemple `{ poll: { id: 1, room: "Salle 1", question: "Pizza ou sushi ?", choices: ["Pizza", "Sushi"], open: false }, results: { Pizza: 3, Sushi: 1 } }`
+- Description : le sondage de la salle vient d'être clos par l'animateur (F6). Les résultats finaux restent affichés.
+
 ### Namespace `/admin` (animateur)
 
 Espace séparé de celui des participants, avec son propre middleware. Le token attendu est lu dans la variable d'environnement `ADMIN_TOKEN`.
@@ -162,3 +168,18 @@ Espace séparé de celui des participants, avec son propre middleware. Le token 
   - choix vide : `Les choix ne peuvent pas être vides.`
   - choix en double : `Les choix doivent être différents.`
   - sondage déjà ouvert dans la salle : `Un sondage est déjà ouvert dans cette salle.`
+
+#### `poll:close`
+
+- Sens : C → S
+- Données : `room: string`
+- Réponse (acknowledgement) : `{ ok: true }` ou `{ ok: false, error: string }`
+- Description : clôt le sondage ouvert d'une salle (F6). Le sondage passe à `open: false` : plus aucun vote n'est accepté. Refus possibles :
+  - salle inexistante : `Cette salle n'existe pas.`
+  - aucun sondage ouvert : `Aucun sondage ouvert dans cette salle.`
+
+#### `poll:closed`
+
+- Sens : S → C (namespace `/admin`, à tous les animateurs)
+- Données : `{ poll: Poll, results: Record<string, number> }`
+- Description : résultats finaux d'un sondage qui vient d'être clos (F6). Même événement que pour les participants de la salle.
