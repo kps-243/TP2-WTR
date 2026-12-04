@@ -14,6 +14,11 @@ const currentRoomEl = document.querySelector("#current-room");
 const roomError = document.querySelector("#room-error");
 const membersEl = document.querySelector("#members");
 const pollEl = document.querySelector("#poll");
+const voteEl = document.querySelector("#vote");
+const voteMessage = document.querySelector("#vote-message");
+const voteError = document.querySelector("#vote-error");
+
+let myVote = null;
 
 const socket = io(SERVER_URL, {
   transports: ["websocket"],
@@ -40,14 +45,48 @@ socket.on("connect", () => {
 
 socket.on("poll:state", (state) => {
   renderPoll(pollEl, state);
+  renderVoteButtons(state.poll);
 });
 
 socket.on("poll:closed", (state) => {
   renderPoll(pollEl, state);
+  voteEl.replaceChildren();
 });
 
 function clearPoll() {
   pollEl.textContent = "Aucun sondage pour le moment.";
+  voteEl.replaceChildren();
+  voteMessage.textContent = "";
+  voteError.textContent = "";
+}
+
+function renderVoteButtons(poll) {
+  const alreadyVoted = myVote !== null && myVote.pollId === poll.id;
+  const buttons = poll.choices.map((choice) => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.textContent = choice;
+    button.disabled = alreadyVoted;
+    button.addEventListener("click", () => vote(poll.id, choice));
+    return button;
+  });
+  voteEl.replaceChildren(...buttons);
+}
+
+function vote(pollId, choice) {
+  voteMessage.textContent = "";
+  voteError.textContent = "";
+  socket.emit("poll:vote", { pollId, choice }, (response) => {
+    if (!response.ok) {
+      voteError.textContent = response.error;
+      return;
+    }
+    myVote = { pollId, choice };
+    voteMessage.textContent = `Vote enregistré : ${choice}`;
+    for (const button of voteEl.querySelectorAll("button")) {
+      button.disabled = true;
+    }
+  });
 }
 
 socket.on("room:members", ({ members }) => {

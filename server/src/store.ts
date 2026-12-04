@@ -33,6 +33,18 @@ export function getOpenPolls(): Poll[] {
   return polls.filter((poll) => poll.open);
 }
 
+export function findPoll(id: number): Poll | undefined {
+  return polls.find((poll) => poll.id === id);
+}
+
+export function hasVoted(pollId: number, pseudo: string): boolean {
+  return votes.some((vote) => vote.pollId === pollId && vote.pseudo === pseudo);
+}
+
+export function addVote(vote: Vote): void {
+  votes.push(vote);
+}
+
 export function createPoll(room: string, question: string, choices: string[]): Poll {
   const poll: Poll = { id: nextPollId++, room, question, choices, open: true };
   polls.push(poll);

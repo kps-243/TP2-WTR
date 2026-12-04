@@ -29,6 +29,11 @@ export type PollInput = {
 
 export type PollOpenResponse = { ok: true; poll: Poll } | { ok: false; error: string };
 
+export type VoteInput = {
+  pollId: Poll["id"];
+  choice: string;
+};
+
 export type PollResults = Record<string, number>;
 
 export type PollState = {
@@ -40,6 +45,7 @@ export type ClientToServerEvents = {
   "room:join": (room: string, callback: (response: AckResponse) => void) => void;
   "poll:open": (data: PollInput, callback: (response: PollOpenResponse) => void) => void;
   "poll:close": (room: string, callback: (response: AckResponse) => void) => void;
+  "poll:vote": (data: VoteInput, callback: (response: AckResponse) => void) => void;
 };
 
 export type ServerToClientEvents = {

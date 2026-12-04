@@ -1,7 +1,10 @@
 import {
+  addVote,
+  findPoll,
   getOpenPoll,
   getPollState,
   getRoomMembers,
+  hasVoted,
   isPseudoTaken,
   participants,
   ROOMS,
@@ -72,6 +75,44 @@ export function registerParticipantHandlers(io: AppServer): void {
       if (openPoll) {
         socket.emit("poll:state", getPollState(openPoll));
       }
+    });
+
+    socket.on("poll:vote", (data, callback) => {
+      const participant = participants.get(socket.id);
+
+      if (!participant) {
+        return callback({ ok: false, error: "Participant inconnu." });
+      }
+
+      if (typeof data !== "object" || data === null) {
+        return callback({ ok: false, error: "Données du vote invalides." });
+      }
+
+      const poll = findPoll(data.pollId);
+
+      if (!poll) {
+        return callback({ ok: false, error: "Ce sondage n'existe pas." });
+      }
+
+      if (!poll.open) {
+        return callback({ ok: false, error: "Ce sondage est clos." });
+      }
+
+      if (participant.room !== poll.room) {
+        return callback({ ok: false, error: "Vous n'êtes pas dans la salle de ce sondage." });
+      }
+
+      if (!poll.choices.includes(data.choice)) {
+        return callback({ ok: false, error: "Ce choix n'existe pas." });
+      }
+
+      if (hasVoted(poll.id, participant.pseudo)) {
+        return callback({ ok: false, error: "Vous avez déjà voté pour ce sondage." });
+      }
+
+      addVote({ pollId: poll.id, pseudo: participant.pseudo, choice: data.choice });
+      callback({ ok: true });
+      console.log(`${participant.pseudo} voted "${data.choice}" on poll #${poll.id}`);
     });
 
     socket.on("disconnect", (reason) => {

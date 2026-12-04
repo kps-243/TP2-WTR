@@ -58,10 +58,10 @@ cd client && npm install && npm run dev
 - F5 : ouverture d'un sondage
 - F6 : clôture d'un sondage
 - F7 : réception du sondage (salle et arrivants)
+- F8 : vote validé par le serveur
 
 ### À faire
 
-- F8 : vote validé par le serveur
 - F9 : résultats en direct pour la salle et l'animateur
 - F10 : un seul vote par pseudo et par sondage
 - B1 : reconnexion automatique
@@ -123,6 +123,19 @@ Sens : **C → S** client vers serveur, **S → C** serveur vers client.
 - Sens : S → C (diffusé à tous les membres de la salle)
 - Données : `{ room: string, members: string[] }`
 - Description : liste des pseudos présents dans la salle (F3). Envoyée à la salle à chaque arrivée, départ (changement de salle) ou déconnexion. Lors d'un changement de salle, l'ancienne et la nouvelle salle reçoivent chacune leur liste à jour.
+
+#### `poll:vote`
+
+- Sens : C → S
+- Données : `{ pollId: number, choice: string }`
+- Réponse (acknowledgement) : `{ ok: true }` ou `{ ok: false, error: string }`
+- Description : vote d'un participant (F8). Le serveur valide le vote puis l'enregistre sous la forme `Vote = { pollId, pseudo, choice }`, identifié par le pseudo et non par le `socket.id`. Refus possibles :
+  - données mal formées : `Données du vote invalides.`
+  - sondage inconnu : `Ce sondage n'existe pas.`
+  - sondage clos : `Ce sondage est clos.`
+  - participant hors de la salle du sondage : `Vous n'êtes pas dans la salle de ce sondage.`
+  - choix inconnu : `Ce choix n'existe pas.`
+  - vote déjà fait : `Vous avez déjà voté pour ce sondage.`
 
 #### `poll:state`
 
