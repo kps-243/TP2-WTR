@@ -12,11 +12,9 @@ Prérequis : Docker uniquement.
 docker compose up --build -d
 ```
 
-| Service | URL |
-|---|---|
-| Page participant | http://localhost:3000 |
-| Page animateur | http://localhost:3000/admin.html |
-| Serveur Socket.IO | http://localhost:4000 |
+- Page participant : http://localhost:3000
+- Page animateur : http://localhost:3000/admin.html
+- Serveur Socket.IO : http://localhost:4000
 
 Arrêt :
 
@@ -32,11 +30,9 @@ Il est lu dans la variable d'environnement `ADMIN_TOKEN`. Pour le changer, copie
 
 ### Variables d'environnement
 
-| Variable | Défaut | Rôle |
-|---|---|---|
-| `ADMIN_TOKEN` | `admin-secret` | Token d'accès à l'espace animateur |
-| `CLIENT_ORIGIN` | `http://localhost:3000` | Origine autorisée par le serveur (CORS) |
-| `VITE_SERVER_URL` | `http://localhost:4000` | URL du serveur utilisée par le navigateur (injectée au build du client) |
+- `ADMIN_TOKEN` (défaut : `admin-secret`) : token d'accès à l'espace animateur.
+- `CLIENT_ORIGIN` (défaut : `http://localhost:3000`) : origine autorisée par le serveur (CORS).
+- `VITE_SERVER_URL` (défaut : `http://localhost:4000`) : URL du serveur utilisée par le navigateur, injectée au build du client.
 
 ### Développement sans Docker
 
@@ -53,22 +49,25 @@ cd client && npm install && npm run dev
 
 ## Avancement
 
-| Exigence | Description | Statut |
-|---|---|---|
-| F1 | Connexion avec pseudo contrôlé | ❌ À faire |
-| F2 | Au moins 3 salles, une seule à la fois | ❌ À faire |
-| F3 | Liste des présents à jour | ❌ À faire |
-| F4 | Espace animateur protégé par token | ❌ À faire |
-| F5 | Ouverture d'un sondage | ❌ À faire |
-| F6 | Clôture d'un sondage | ❌ À faire |
-| F7 | Réception du sondage (salle et arrivants) | ❌ À faire |
-| F8 | Vote validé par le serveur | ❌ À faire |
-| F9 | Résultats en direct pour la salle et l'animateur | ❌ À faire |
-| F10 | Un seul vote par pseudo et par sondage | ❌ À faire |
-| B1 | Reconnexion automatique | ❌ À faire |
-| B2 | Durée du sondage | ❌ À faire |
-| B3 | Statistiques animateur | ❌ À faire |
-| B4 | Message privé | ❌ À faire |
+### Terminé
+
+- F1 : connexion avec pseudo contrôlé
+
+### À faire
+
+- F2 : au moins 3 salles, une seule à la fois
+- F3 : liste des présents à jour
+- F4 : espace animateur protégé par token
+- F5 : ouverture d'un sondage
+- F6 : clôture d'un sondage
+- F7 : réception du sondage (salle et arrivants)
+- F8 : vote validé par le serveur
+- F9 : résultats en direct pour la salle et l'animateur
+- F10 : un seul vote par pseudo et par sondage
+- B1 : reconnexion automatique
+- B2 : durée du sondage
+- B3 : statistiques animateur
+- B4 : message privé
 
 ## Événements Socket.IO
 
@@ -76,8 +75,30 @@ Sens : **C → S** client vers serveur, **S → C** serveur vers client.
 
 ### Namespace `/` (participants)
 
-| Événement | Sens | Données | Réponse | Description |
-|---|---|---|---|---|
-| `connect` | S → C | — | — | Connexion établie (événement système) |
-| `connect_error` | S → C | `Error` (`message`) | — | Connexion refusée ou impossible (événement système) |
-| `disconnect` | S → C | `reason: string` | — | Connexion perdue (événement système) |
+#### Handshake (connexion)
+
+- Sens : C → S
+- Données : `auth: { pseudo: string }`, transmis avec `io(URL, { auth: { pseudo } })`
+- Réponse : `connect` si le pseudo est accepté, `connect_error` sinon
+- Description : un middleware serveur valide le pseudo avant d'accepter la connexion (F1).
+
+#### `connect`
+
+- Sens : S → C
+- Données : aucune
+- Description : connexion acceptée (événement système).
+
+#### `connect_error`
+
+- Sens : S → C
+- Données : `Error`, dont le `message` donne la raison du refus
+- Description : connexion refusée. Messages possibles :
+  - pseudo absent : `Le pseudo est obligatoire.`
+  - pseudo vide : `Le pseudo ne peut pas être vide.`
+  - pseudo déjà pris par un participant connecté : `Le pseudo « X » est déjà utilisé.`
+
+#### `disconnect`
+
+- Sens : S → C
+- Données : `reason: string`
+- Description : connexion perdue (événement système).

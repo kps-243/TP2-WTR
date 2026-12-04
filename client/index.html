@@ -7,7 +7,20 @@
   </head>
   <body>
     <h1>Sondages en direct</h1>
-    <p>Statut : <span id="status">déconnecté</span></p>
+
+    <section id="login">
+      <h2>Connexion</h2>
+      <form id="login-form">
+        <input id="pseudo" type="text" placeholder="Votre pseudo" autocomplete="off" />
+        <button type="submit">Se connecter</button>
+      </form>
+      <p id="login-error" style="color: red"></p>
+    </section>
+
+    <section id="app" hidden>
+      <p>Connecté en tant que <strong id="me"></strong> · <span id="status"></span></p>
+    </section>
+
     <p><a href="/admin.html">Espace animateur</a></p>
     <script type="module" src="/src/participant.js"></script>
   </body>
