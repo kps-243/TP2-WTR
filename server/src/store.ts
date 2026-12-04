@@ -29,6 +29,10 @@ export function getOpenPoll(room: string): Poll | undefined {
   return polls.find((poll) => poll.room === room && poll.open);
 }
 
+export function getOpenPolls(): Poll[] {
+  return polls.filter((poll) => poll.open);
+}
+
 export function createPoll(room: string, question: string, choices: string[]): Poll {
   const poll: Poll = { id: nextPollId++, room, question, choices, open: true };
   polls.push(poll);

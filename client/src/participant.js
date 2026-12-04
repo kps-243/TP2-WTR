@@ -38,6 +38,10 @@ socket.on("connect", () => {
   clearPoll();
 });
 
+socket.on("poll:state", (state) => {
+  renderPoll(pollEl, state);
+});
+
 socket.on("poll:closed", (state) => {
   renderPoll(pollEl, state);
 });

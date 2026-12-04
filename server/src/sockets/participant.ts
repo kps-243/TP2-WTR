@@ -1,4 +1,11 @@
-import { getRoomMembers, isPseudoTaken, participants, ROOMS } from "../store";
+import {
+  getOpenPoll,
+  getPollState,
+  getRoomMembers,
+  isPseudoTaken,
+  participants,
+  ROOMS,
+} from "../store";
 import type { AppServer } from "../types";
 
 export function registerParticipantHandlers(io: AppServer): void {
@@ -60,6 +67,11 @@ export function registerParticipantHandlers(io: AppServer): void {
         broadcastRoomMembers(io, previousRoom);
       }
       broadcastRoomMembers(io, room);
+
+      const openPoll = getOpenPoll(room);
+      if (openPoll) {
+        socket.emit("poll:state", getPollState(openPoll));
+      }
     });
 
     socket.on("disconnect", (reason) => {

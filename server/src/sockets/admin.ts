@@ -1,4 +1,4 @@
-import { createPoll, getOpenPoll, getPollState, ROOMS } from "../store";
+import { createPoll, getOpenPoll, getOpenPolls, getPollState, ROOMS } from "../store";
 import type { AppServer, PollInput } from "../types";
 
 const ADMIN_TOKEN = process.env.ADMIN_TOKEN ?? "admin-secret";
@@ -25,6 +25,10 @@ export function registerAdminHandlers(io: AppServer): void {
 
     socket.emit("rooms:list", ROOMS);
 
+    for (const poll of getOpenPolls()) {
+      socket.emit("poll:state", getPollState(poll));
+    }
+
     socket.on("poll:open", (data, callback) => {
       const error = validatePollInput(data);
 
@@ -38,6 +42,10 @@ export function registerAdminHandlers(io: AppServer): void {
         data.choices.map((choice) => choice.trim()),
       );
       callback({ ok: true, poll });
+
+      const state = getPollState(poll);
+      io.to(poll.room).emit("poll:state", state);
+      admin.emit("poll:state", state);
       console.log(`Poll #${poll.id} opened in ${poll.room}: ${poll.question}`);
     });
 

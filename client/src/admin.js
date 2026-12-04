@@ -86,6 +86,10 @@ closeButton.addEventListener("click", () => {
   });
 });
 
+socket.on("poll:state", (state) => {
+  renderPoll(getPollContainer(state.poll.id), state);
+});
+
 socket.on("poll:closed", (state) => {
   renderPoll(getPollContainer(state.poll.id), state);
 });

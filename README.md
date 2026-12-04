@@ -57,10 +57,10 @@ cd client && npm install && npm run dev
 - F4 : espace animateur protégé par token
 - F5 : ouverture d'un sondage
 - F6 : clôture d'un sondage
+- F7 : réception du sondage (salle et arrivants)
 
 ### À faire
 
-- F7 : réception du sondage (salle et arrivants)
 - F8 : vote validé par le serveur
 - F9 : résultats en direct pour la salle et l'animateur
 - F10 : un seul vote par pseudo et par sondage
@@ -124,6 +124,14 @@ Sens : **C → S** client vers serveur, **S → C** serveur vers client.
 - Données : `{ room: string, members: string[] }`
 - Description : liste des pseudos présents dans la salle (F3). Envoyée à la salle à chaque arrivée, départ (changement de salle) ou déconnexion. Lors d'un changement de salle, l'ancienne et la nouvelle salle reçoivent chacune leur liste à jour.
 
+#### `poll:state`
+
+- Sens : S → C
+- Données : `{ poll: Poll, results: Record<string, number> }`
+- Description : sondage ouvert de la salle avec ses résultats actuels (F7). Envoyé :
+  - à tous les membres de la salle dès l'ouverture du sondage ;
+  - au seul participant qui rejoint une salle où un sondage est déjà ouvert.
+
 #### `poll:closed`
 
 - Sens : S → C (diffusé aux membres de la salle concernée)
@@ -177,6 +185,12 @@ Espace séparé de celui des participants, avec son propre middleware. Le token 
 - Description : clôt le sondage ouvert d'une salle (F6). Le sondage passe à `open: false` : plus aucun vote n'est accepté. Refus possibles :
   - salle inexistante : `Cette salle n'existe pas.`
   - aucun sondage ouvert : `Aucun sondage ouvert dans cette salle.`
+
+#### `poll:state`
+
+- Sens : S → C
+- Données : `{ poll: Poll, results: Record<string, number> }`
+- Description : sondage ouvert avec ses résultats actuels (F7). Diffusé à tous les animateurs à l'ouverture d'un sondage. À sa connexion, un animateur reçoit aussi l'état de chaque sondage ouvert.
 
 #### `poll:closed`
 
