@@ -8,6 +8,9 @@ const loginError = document.querySelector("#login-error");
 const appSection = document.querySelector("#app");
 const meEl = document.querySelector("#me");
 const statusEl = document.querySelector("#status");
+const roomsEl = document.querySelector("#rooms");
+const currentRoomEl = document.querySelector("#current-room");
+const roomError = document.querySelector("#room-error");
 
 const socket = io(SERVER_URL, {
   transports: ["websocket"],
@@ -26,7 +29,31 @@ socket.on("connect", () => {
   appSection.hidden = false;
   meEl.textContent = socket.auth.pseudo.trim();
   statusEl.textContent = "connecté";
+  currentRoomEl.textContent = "aucune";
+  roomError.textContent = "";
 });
+
+socket.on("rooms:list", (rooms) => {
+  const buttons = rooms.map((room) => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.textContent = room;
+    button.addEventListener("click", () => joinRoom(room));
+    return button;
+  });
+  roomsEl.replaceChildren(...buttons);
+});
+
+function joinRoom(room) {
+  roomError.textContent = "";
+  socket.emit("room:join", room, (response) => {
+    if (!response.ok) {
+      roomError.textContent = response.error;
+      return;
+    }
+    currentRoomEl.textContent = room;
+  });
+}
 
 socket.on("disconnect", (reason) => {
   statusEl.textContent = `déconnecté (${reason})`;

@@ -52,10 +52,10 @@ cd client && npm install && npm run dev
 ### Terminé
 
 - F1 : connexion avec pseudo contrôlé
+- F2 : au moins 3 salles, une seule à la fois
 
 ### À faire
 
-- F2 : au moins 3 salles, une seule à la fois
 - F3 : liste des présents à jour
 - F4 : espace animateur protégé par token
 - F5 : ouverture d'un sondage
@@ -102,3 +102,18 @@ Sens : **C → S** client vers serveur, **S → C** serveur vers client.
 - Sens : S → C
 - Données : `reason: string`
 - Description : connexion perdue (événement système).
+
+#### `rooms:list`
+
+- Sens : S → C
+- Données : `rooms: string[]`, par exemple `["Salle 1", "Salle 2", "Salle 3"]`
+- Description : liste des salles du salon, envoyée au participant dès sa connexion (F2).
+
+#### `room:join`
+
+- Sens : C → S
+- Données : `room: string`
+- Réponse (acknowledgement) : `{ ok: true }` ou `{ ok: false, error: string }`
+- Description : rejoint une salle, ou change de salle. Le serveur fait quitter l'ancienne salle avant de rejoindre la nouvelle : un participant n'est jamais dans deux salles à la fois (F2). Refus possibles :
+  - salle inexistante : `Cette salle n'existe pas.`
+  - déjà dans cette salle : `Vous êtes déjà dans cette salle.`

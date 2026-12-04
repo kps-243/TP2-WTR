@@ -19,9 +19,15 @@ export type Vote = {
   choice: string;
 };
 
-export type ClientToServerEvents = Record<string, never>;
+export type AckResponse = { ok: true } | { ok: false; error: string };
 
-export type ServerToClientEvents = Record<string, never>;
+export type ClientToServerEvents = {
+  "room:join": (room: string, callback: (response: AckResponse) => void) => void;
+};
+
+export type ServerToClientEvents = {
+  "rooms:list": (rooms: string[]) => void;
+};
 
 export type InterServerEvents = Record<string, never>;
 

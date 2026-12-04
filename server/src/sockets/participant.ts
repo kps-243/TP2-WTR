@@ -1,4 +1,4 @@
-import { isPseudoTaken, participants } from "../store";
+import { isPseudoTaken, participants, ROOMS } from "../store";
 import type { AppServer } from "../types";
 
 export function registerParticipantHandlers(io: AppServer): void {
@@ -27,6 +27,33 @@ export function registerParticipantHandlers(io: AppServer): void {
     const { pseudo } = socket.data;
     participants.set(socket.id, { pseudo, room: null });
     console.log(`${pseudo} connected (${socket.id})`);
+
+    socket.emit("rooms:list", ROOMS);
+
+    socket.on("room:join", (room, callback) => {
+      const participant = participants.get(socket.id);
+
+      if (!participant) {
+        return callback({ ok: false, error: "Participant inconnu." });
+      }
+
+      if (!ROOMS.includes(room)) {
+        return callback({ ok: false, error: "Cette salle n'existe pas." });
+      }
+
+      if (participant.room === room) {
+        return callback({ ok: false, error: "Vous êtes déjà dans cette salle." });
+      }
+
+      if (participant.room !== null) {
+        socket.leave(participant.room);
+      }
+
+      socket.join(room);
+      participant.room = room;
+      callback({ ok: true });
+      console.log(`${pseudo} joined ${room}`, [...socket.rooms]);
+    });
 
     socket.on("disconnect", (reason) => {
       participants.delete(socket.id);
