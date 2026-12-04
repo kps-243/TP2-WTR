@@ -10,6 +10,7 @@ import {
   ROOMS,
 } from "../store";
 import type { AppServer } from "../types";
+import { broadcastPoll } from "./broadcast";
 
 export function registerParticipantHandlers(io: AppServer): void {
   io.use((socket, next) => {
@@ -112,6 +113,7 @@ export function registerParticipantHandlers(io: AppServer): void {
 
       addVote({ pollId: poll.id, pseudo: participant.pseudo, choice: data.choice });
       callback({ ok: true });
+      broadcastPoll(io, "poll:state", poll);
       console.log(`${participant.pseudo} voted "${data.choice}" on poll #${poll.id}`);
     });
 

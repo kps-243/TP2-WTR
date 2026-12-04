@@ -1,5 +1,6 @@
 import { createPoll, getOpenPoll, getOpenPolls, getPollState, ROOMS } from "../store";
 import type { AppServer, PollInput } from "../types";
+import { broadcastPoll } from "./broadcast";
 
 const ADMIN_TOKEN = process.env.ADMIN_TOKEN ?? "admin-secret";
 
@@ -42,10 +43,7 @@ export function registerAdminHandlers(io: AppServer): void {
         data.choices.map((choice) => choice.trim()),
       );
       callback({ ok: true, poll });
-
-      const state = getPollState(poll);
-      io.to(poll.room).emit("poll:state", state);
-      admin.emit("poll:state", state);
+      broadcastPoll(io, "poll:state", poll);
       console.log(`Poll #${poll.id} opened in ${poll.room}: ${poll.question}`);
     });
 
@@ -62,11 +60,8 @@ export function registerAdminHandlers(io: AppServer): void {
 
       poll.open = false;
       callback({ ok: true });
-
-      const state = getPollState(poll);
-      io.to(room).emit("poll:closed", state);
-      admin.emit("poll:closed", state);
-      console.log(`Poll #${poll.id} closed in ${room}`, state.results);
+      broadcastPoll(io, "poll:closed", poll);
+      console.log(`Poll #${poll.id} closed in ${room}`);
     });
 
     socket.on("disconnect", (reason) => {

@@ -59,10 +59,10 @@ cd client && npm install && npm run dev
 - F6 : clôture d'un sondage
 - F7 : réception du sondage (salle et arrivants)
 - F8 : vote validé par le serveur
+- F9 : résultats en direct pour la salle et l'animateur
 
 ### À faire
 
-- F9 : résultats en direct pour la salle et l'animateur
 - F10 : un seul vote par pseudo et par sondage
 - B1 : reconnexion automatique
 - B2 : durée du sondage
@@ -141,9 +141,10 @@ Sens : **C → S** client vers serveur, **S → C** serveur vers client.
 
 - Sens : S → C
 - Données : `{ poll: Poll, results: Record<string, number> }`
-- Description : sondage ouvert de la salle avec ses résultats actuels (F7). Envoyé :
+- Description : sondage ouvert de la salle avec ses résultats actuels (F7, F9). Envoyé :
   - à tous les membres de la salle dès l'ouverture du sondage ;
-  - au seul participant qui rejoint une salle où un sondage est déjà ouvert.
+  - au seul participant qui rejoint une salle où un sondage est déjà ouvert ;
+  - à tous les membres de la salle après chaque vote accepté, avec les résultats mis à jour. Les autres salles ne reçoivent rien.
 
 #### `poll:closed`
 
@@ -203,7 +204,7 @@ Espace séparé de celui des participants, avec son propre middleware. Le token 
 
 - Sens : S → C
 - Données : `{ poll: Poll, results: Record<string, number> }`
-- Description : sondage ouvert avec ses résultats actuels (F7). Diffusé à tous les animateurs à l'ouverture d'un sondage. À sa connexion, un animateur reçoit aussi l'état de chaque sondage ouvert.
+- Description : sondage ouvert avec ses résultats actuels (F7, F9). Diffusé à tous les animateurs à l'ouverture d'un sondage et après chaque vote accepté. À sa connexion, un animateur reçoit aussi l'état de chaque sondage ouvert.
 
 #### `poll:closed`
 
