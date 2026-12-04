@@ -19,6 +19,25 @@
 
     <section id="app" hidden>
       <p>Connecté en tant qu'animateur · <span id="status"></span></p>
+
+      <h2>Ouvrir un sondage</h2>
+      <form id="poll-form">
+        <p>
+          <label>Salle <select id="room-select"></select></label>
+        </p>
+        <p>
+          <input id="question" type="text" placeholder="Question" autocomplete="off" size="40" />
+        </p>
+        <p>
+          <input class="choice" type="text" placeholder="Choix 1" autocomplete="off" />
+          <input class="choice" type="text" placeholder="Choix 2" autocomplete="off" />
+          <input class="choice" type="text" placeholder="Choix 3 (optionnel)" autocomplete="off" />
+          <input class="choice" type="text" placeholder="Choix 4 (optionnel)" autocomplete="off" />
+        </p>
+        <button type="submit">Ouvrir le sondage</button>
+      </form>
+      <p id="poll-message" style="color: green"></p>
+      <p id="poll-error" style="color: red"></p>
     </section>
 
     <p><a href="/">Espace participant</a></p>

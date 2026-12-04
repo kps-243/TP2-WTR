@@ -21,8 +21,17 @@ export type Vote = {
 
 export type AckResponse = { ok: true } | { ok: false; error: string };
 
+export type PollInput = {
+  room: string;
+  question: string;
+  choices: string[];
+};
+
+export type PollOpenResponse = { ok: true; poll: Poll } | { ok: false; error: string };
+
 export type ClientToServerEvents = {
   "room:join": (room: string, callback: (response: AckResponse) => void) => void;
+  "poll:open": (data: PollInput, callback: (response: PollOpenResponse) => void) => void;
 };
 
 export type ServerToClientEvents = {

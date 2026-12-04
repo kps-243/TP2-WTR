@@ -55,10 +55,10 @@ cd client && npm install && npm run dev
 - F2 : au moins 3 salles, une seule à la fois
 - F3 : liste des présents à jour
 - F4 : espace animateur protégé par token
+- F5 : ouverture d'un sondage
 
 ### À faire
 
-- F5 : ouverture d'un sondage
 - F6 : clôture d'un sondage
 - F7 : réception du sondage (salle et arrivants)
 - F8 : vote validé par le serveur
@@ -142,3 +142,23 @@ Espace séparé de celui des participants, avec son propre middleware. Le token 
 - Description : connexion animateur refusée. Messages possibles :
   - token absent ou vide : `Le token animateur est obligatoire.`
   - token incorrect : `Token animateur invalide.`
+
+#### `rooms:list`
+
+- Sens : S → C
+- Données : `rooms: string[]`
+- Description : liste des salles, envoyée à l'animateur dès sa connexion pour alimenter le choix de salle.
+
+#### `poll:open`
+
+- Sens : C → S
+- Données : `{ room: string, question: string, choices: string[] }`
+- Réponse (acknowledgement) : `{ ok: true, poll: Poll }` ou `{ ok: false, error: string }`
+- Description : ouvre un sondage dans une salle (F5). Le serveur valide les données, enlève les espaces superflus et attribue un `id`. Refus possibles :
+  - données absentes ou mal formées : `Données du sondage invalides.`
+  - salle inexistante : `Cette salle n'existe pas.`
+  - question vide : `La question est obligatoire.`
+  - moins de 2 ou plus de 4 choix : `Le sondage doit avoir entre 2 et 4 choix.`
+  - choix vide : `Les choix ne peuvent pas être vides.`
+  - choix en double : `Les choix doivent être différents.`
+  - sondage déjà ouvert dans la salle : `Un sondage est déjà ouvert dans cette salle.`

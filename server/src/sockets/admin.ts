@@ -1,4 +1,5 @@
-import type { AppServer } from "../types";
+import { createPoll, getOpenPoll, ROOMS } from "../store";
+import type { AppServer, PollInput } from "../types";
 
 const ADMIN_TOKEN = process.env.ADMIN_TOKEN ?? "admin-secret";
 
@@ -22,8 +23,62 @@ export function registerAdminHandlers(io: AppServer): void {
   admin.on("connection", (socket) => {
     console.log(`Admin connected (${socket.id})`);
 
+    socket.emit("rooms:list", ROOMS);
+
+    socket.on("poll:open", (data, callback) => {
+      const error = validatePollInput(data);
+
+      if (error !== null) {
+        return callback({ ok: false, error });
+      }
+
+      const poll = createPoll(
+        data.room,
+        data.question.trim(),
+        data.choices.map((choice) => choice.trim()),
+      );
+      callback({ ok: true, poll });
+      console.log(`Poll #${poll.id} opened in ${poll.room}: ${poll.question}`);
+    });
+
     socket.on("disconnect", (reason) => {
       console.log(`Admin disconnected (${reason})`);
     });
   });
+}
+
+function validatePollInput(data: PollInput): string | null {
+  if (typeof data !== "object" || data === null) {
+    return "Données du sondage invalides.";
+  }
+
+  const { room, question, choices } = data;
+
+  if (!ROOMS.includes(room)) {
+    return "Cette salle n'existe pas.";
+  }
+
+  if (typeof question !== "string" || question.trim() === "") {
+    return "La question est obligatoire.";
+  }
+
+  if (!Array.isArray(choices) || choices.length < 2 || choices.length > 4) {
+    return "Le sondage doit avoir entre 2 et 4 choix.";
+  }
+
+  if (choices.some((choice) => typeof choice !== "string" || choice.trim() === "")) {
+    return "Les choix ne peuvent pas être vides.";
+  }
+
+  const trimmedChoices = choices.map((choice) => choice.trim());
+
+  if (new Set(trimmedChoices).size !== trimmedChoices.length) {
+    return "Les choix doivent être différents.";
+  }
+
+  if (getOpenPoll(room)) {
+    return "Un sondage est déjà ouvert dans cette salle.";
+  }
+
+  return null;
 }
