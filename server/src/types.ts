@@ -27,6 +27,7 @@ export type ClientToServerEvents = {
 
 export type ServerToClientEvents = {
   "rooms:list": (rooms: string[]) => void;
+  "room:members": (data: { room: string; members: string[] }) => void;
 };
 
 export type InterServerEvents = Record<string, never>;

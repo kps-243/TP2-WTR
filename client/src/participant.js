@@ -11,6 +11,7 @@ const statusEl = document.querySelector("#status");
 const roomsEl = document.querySelector("#rooms");
 const currentRoomEl = document.querySelector("#current-room");
 const roomError = document.querySelector("#room-error");
+const membersEl = document.querySelector("#members");
 
 const socket = io(SERVER_URL, {
   transports: ["websocket"],
@@ -31,6 +32,16 @@ socket.on("connect", () => {
   statusEl.textContent = "connecté";
   currentRoomEl.textContent = "aucune";
   roomError.textContent = "";
+  membersEl.replaceChildren();
+});
+
+socket.on("room:members", ({ members }) => {
+  const items = members.map((member) => {
+    const li = document.createElement("li");
+    li.textContent = member === meEl.textContent ? `${member} (vous)` : member;
+    return li;
+  });
+  membersEl.replaceChildren(...items);
 });
 
 socket.on("rooms:list", (rooms) => {

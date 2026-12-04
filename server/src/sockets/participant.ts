@@ -1,4 +1,4 @@
-import { isPseudoTaken, participants, ROOMS } from "../store";
+import { getRoomMembers, isPseudoTaken, participants, ROOMS } from "../store";
 import type { AppServer } from "../types";
 
 export function registerParticipantHandlers(io: AppServer): void {
@@ -45,19 +45,35 @@ export function registerParticipantHandlers(io: AppServer): void {
         return callback({ ok: false, error: "Vous êtes déjà dans cette salle." });
       }
 
-      if (participant.room !== null) {
-        socket.leave(participant.room);
+      const previousRoom = participant.room;
+
+      if (previousRoom !== null) {
+        socket.leave(previousRoom);
       }
 
       socket.join(room);
       participant.room = room;
       callback({ ok: true });
       console.log(`${pseudo} joined ${room}`, [...socket.rooms]);
+
+      if (previousRoom !== null) {
+        broadcastRoomMembers(io, previousRoom);
+      }
+      broadcastRoomMembers(io, room);
     });
 
     socket.on("disconnect", (reason) => {
+      const room = participants.get(socket.id)?.room ?? null;
       participants.delete(socket.id);
       console.log(`${pseudo} disconnected (${reason})`);
+
+      if (room !== null) {
+        broadcastRoomMembers(io, room);
+      }
     });
   });
+}
+
+function broadcastRoomMembers(io: AppServer, room: string): void {
+  io.to(room).emit("room:members", { room, members: getRoomMembers(room) });
 }

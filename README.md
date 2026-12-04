@@ -53,10 +53,10 @@ cd client && npm install && npm run dev
 
 - F1 : connexion avec pseudo contrôlé
 - F2 : au moins 3 salles, une seule à la fois
+- F3 : liste des présents à jour
 
 ### À faire
 
-- F3 : liste des présents à jour
 - F4 : espace animateur protégé par token
 - F5 : ouverture d'un sondage
 - F6 : clôture d'un sondage
@@ -117,3 +117,9 @@ Sens : **C → S** client vers serveur, **S → C** serveur vers client.
 - Description : rejoint une salle, ou change de salle. Le serveur fait quitter l'ancienne salle avant de rejoindre la nouvelle : un participant n'est jamais dans deux salles à la fois (F2). Refus possibles :
   - salle inexistante : `Cette salle n'existe pas.`
   - déjà dans cette salle : `Vous êtes déjà dans cette salle.`
+
+#### `room:members`
+
+- Sens : S → C (diffusé à tous les membres de la salle)
+- Données : `{ room: string, members: string[] }`
+- Description : liste des pseudos présents dans la salle (F3). Envoyée à la salle à chaque arrivée, départ (changement de salle) ou déconnexion. Lors d'un changement de salle, l'ancienne et la nouvelle salle reçoivent chacune leur liste à jour.
